@@ -44,7 +44,8 @@ The system demonstrates how **probability theory**, **discrete queueing dynamics
 
 1. **Clone or Navigate to the Workspace Directory**:
    ```bash
-   cd "d:/papers/Maths project"
+   cd Disaster-Evacuation-System
+cd "Maths project"
    ```
 
 2. **Install Dependencies**:
@@ -74,7 +75,7 @@ Execute the automated test suite with pytest:
 pytest tests/ -v
 ```
 
-All 12 unit tests validate:
+The current 12 unit tests validate:
 - **Simulation**: Agent conservation, NetworkX shortest-path Dijkstra, FIFO queue departure times, disaster severity levels, and all-exits-blocked handling.
 - **Statistics**: Exact sample mean, sample variance ($ddof=1$), standard deviation, percentage improvement, and 95% confidence interval formulas.
 - **Optimization**: HiGHS solver feasibility, exact integer population conservation, zero allocation to blocked exits, and throughput-based crowd routing.
@@ -150,5 +151,5 @@ Continuous optimal values are discretized using the Largest Remainder algorithm 
 
 ---
 
-## License & Academic Attribution
-Developed as an advanced academic software project in Applied Mathematics, Mathematical Modeling, and Operational Research.
+## Academic Attribution & Scope
+Developed as an academic software project in Applied Mathematics, Mathematical Modeling, and Operational Research. The application is a simulation prototype with a predefined building layout and simulated hazards; it is not connected to live sensors or CCTV and is not a certified life-safety system.
