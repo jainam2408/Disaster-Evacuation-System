@@ -1,138 +1,143 @@
-# Disaster Evacuation System
+# Mathematical Disaster Evacuation Simulator
 
-> **Smarter Routes. Faster Evacuations. Safer Lives.**
+> **Optimizing emergency egress through probability, queueing theory, simulation, and linear programming.**
 
-An intelligent indoor disaster-evacuation planning system designed to help occupants identify safer routes during emergencies. The proposed system models building layouts, changing hazard conditions, blocked passages, and crowd movement to generate and update evacuation guidance.
+An interactive Python application that models evacuation from a multi-room building and compares a probabilistic, queue-driven evacuation strategy with a mathematically optimized exit-allocation strategy. Users can configure population, mobility, exit throughput, and disaster conditions, then inspect animated evacuation behaviour and statistical results.
 
-**Project status:** Concept / initial repository setup. The repository is being prepared; implementation details and supported capabilities will be updated as development progresses.
+**Project status:** Implemented academic simulation prototype. The current model uses a predefined indoor building layout and simulated emergency conditions; it is not connected to live building sensors, CCTV, or a certified emergency-response network.
 
----
+## What it does
 
-## Overview
+- Simulates individual evacuees with variable walking speeds and room assignments.
+- Represents rooms, corridors, and exits as a navigable building environment.
+- Models exit queues with first-come, first-served (FCFS) service and configurable throughput.
+- Applies fire, flood, and blocked-exit scenarios with configurable severity.
+- Uses a probabilistic exit-choice model for the baseline evacuation.
+- Uses a min-max linear programming model, solved with SciPy HiGHS, to allocate room populations across available exits while balancing clearance time.
+- Animates agent movement on an interactive Plotly floor plan.
+- Compares makespan, mean evacuation time, queue waiting time, and evacuation rate.
+- Runs Monte Carlo experiments and reports empirical distributions and 95% confidence intervals.
+- Includes preset scenarios for baseline operation, fire, bottleneck conditions, slow mobility, and uneven population distribution.
 
-During an indoor emergency, the shortest path to an exit may no longer be the safest. Fire, structural damage, debris, smoke, or crowd congestion can make corridors and exits inaccessible or dangerous.
+## Mathematical methods
 
-The Disaster Evacuation System aims to address this challenge through a dynamic evacuation model. Instead of relying on a fixed route, it is designed to evaluate the current building situation and recommend safer alternative paths as conditions change.
-
-## Problem Statement
-
-Conventional evacuation plans are often static. They may not account for:
-- Corridors or exits becoming blocked after an incident.
-- Different levels of damage or hazard across building sections.
-- Crowd density and congestion along evacuation paths.
-- Changes in route safety while an evacuation is underway.
-- The need to communicate updated directions clearly to occupants.
-
-## Project Objectives
-
-- Represent an indoor environment as a connected floor plan or navigable graph.
-- Model emergency conditions and damage to building areas or passageways.
-- Estimate route suitability using safety, accessibility, and crowd-related factors.
-- Recalculate routes when conditions change.
-- Present understandable, step-by-step evacuation guidance.
-- Explore optional CCTV or sensor-assisted confirmation of conditions, subject to reliable data and privacy safeguards.
-
-## Proposed System Workflow
-
-1. **Building representation** — create a navigable model of rooms, corridors, stairs, and exits.
-2. **Emergency scenario** — define the incident type and affected areas.
-3. **Condition assessment** — represent blocked paths, hazard intensity, damage, and crowd levels using available scenario data.
-4. **Route evaluation** — assign costs or risk weights to traversable connections.
-5. **Route planning** — find a suitable safe route to an available exit.
-6. **Dynamic updates** — recalculate guidance when the simulated environment changes.
-7. **Evacuation interface** — show the recommended path and clear directions to occupants.
-
-## Proposed Technical Approach
-
-The following is a design direction, not a claim about features already implemented.
-
-| Component | Intended responsibility |
+| Method | Role in the simulator |
 |---|---|
-| Building / floor-plan model | Represent indoor spaces and connections |
-| Scenario engine | Simulate emergency events and affected areas |
-| Hazard and damage model | Represent unsafe, damaged, or blocked regions |
-| Crowd model | Represent occupancy and congestion |
-| Route-planning engine | Evaluate and recalculate evacuation paths |
-| Visualization interface | Display the environment, hazards, and route guidance |
-| Optional data integration | Explore sensor or CCTV inputs where feasible |
+| Walking-time kinematics | Estimates travel time from path distance and individual speed |
+| Softmax / multinomial-logit choice | Models probabilistic exit selection in the baseline strategy |
+| FCFS queueing | Models exit service and waiting-time accumulation |
+| NetworkX shortest paths | Calculates distances through the building graph |
+| Min-max linear programming | Balances exit allocations to reduce the overall evacuation makespan |
+| Largest Remainder apportionment | Converts continuous LP allocations into integer evacuee counts while preserving totals |
+| Descriptive statistics | Computes evacuation and waiting-time metrics |
+| Monte Carlo analysis | Examines variation across repeated stochastic runs |
 
-### Route-planning concept
+The optimization is an allocation model for the simulated building, not a proof of real-world evacuation safety. Results depend on the assumptions and parameters supplied to the simulation.
 
-The building can be represented as a graph:
-- **Nodes:** rooms, junctions, stairwells, and exits.
-- **Edges:** corridors, doors, stairs, and other connections.
-- **Edge attributes:** accessibility, hazard level, damage state, and estimated congestion.
+## Technology stack
 
-A route planner can evaluate more than distance. A conceptual route cost may combine travel distance, hazard exposure, and congestion:
+- **Language:** Python 3.11+
+- **Dashboard:** Streamlit
+- **Numerical computing:** NumPy, Pandas
+- **Optimization:** SciPy `linprog` with the HiGHS solver
+- **Graph modelling:** NetworkX
+- **Visualization:** Plotly
+- **Testing:** pytest
 
-~~~text
-Route Cost = w1 × Distance
-           + w2 × Hazard Risk
-           + w3 × Congestion
-           + w4 × Accessibility Penalty
-~~~
+## Repository structure
 
-The weights and risk model will need to be designed, tested, and validated. A low-cost route in a simulation must not be treated as proof that a real evacuation route is safe.
-
-## Planned Development Roadmap
-
-- [ ] Define project requirements and emergency use cases.
-- [ ] Design the indoor map / graph data model.
-- [ ] Build a basic building and floor-plan representation.
-- [ ] Implement configurable disaster scenarios.
-- [ ] Model damage, blocked passages, and hazard levels.
-- [ ] Add crowd-density and congestion simulation.
-- [ ] Implement baseline pathfinding and dynamic rerouting.
-- [ ] Build a visual interface for routes and emergency conditions.
-- [ ] Evaluate route quality across repeatable test scenarios.
-- [ ] Investigate optional sensor / CCTV integration.
-- [ ] Document limitations, safety assumptions, and results.
-
-## Evaluation Plan
-
-The system should be evaluated in controlled simulations before any real-world use is considered. Useful measures include:
-- Route validity and whether blocked links are avoided.
-- Estimated evacuation distance and time.
-- Exposure to simulated hazards.
-- Congestion and distribution of occupants across exits.
-- Time taken to update routes after a scenario change.
-- Reliability across different building layouts and emergency scenarios.
-
-## Safety and Limitations
-
-This project is an experimental planning and simulation system. It is **not a certified life-safety system** and must not replace building-specific emergency plans, trained emergency personnel, fire alarms, or instructions from authorities. Real deployments would require validated building data, dependable sensing, expert review, accessibility testing, and regulatory approval.
-
-CCTV or sensor integration is an optional research direction, not an assumed current capability. Any such integration should follow applicable privacy, security, and consent requirements.
-
-## Suggested Repository Structure
-
-The structure below is a suggested organization for future development and may change as the implementation takes shape.
-
-~~~text
+```text
 Disaster-Evacuation-System/
-├── docs/              # Requirements, design notes, and diagrams
-├── data/              # Sample floor plans and simulation inputs
-├── simulation/        # Disaster and crowd scenario logic
-├── routing/           # Graph model and path-planning algorithms
-├── frontend/          # User interface and visualization
-├── backend/           # Application services and APIs
-├── tests/             # Unit and scenario tests
 ├── README.md
-└── .gitignore
-~~~
+├── .gitignore
+└── Maths project/
+    ├── app.py
+    ├── requirements.txt
+    ├── README.md
+    ├── mathematics/
+    │   ├── optimization.py
+    │   ├── probability.py
+    │   └── statistics.py
+    ├── scenarios/
+    │   └── presets.py
+    ├── simulation/
+    │   ├── environment.py
+    │   ├── population.py
+    │   ├── movement.py
+    │   ├── congestion.py
+    │   ├── disaster.py
+    │   └── engine.py
+    ├── visualization/
+    │   ├── map.py
+    │   └── charts.py
+    └── tests/
+        ├── test_simulation.py
+        ├── test_statistics.py
+        └── test_optimization.py
+```
 
-## Getting Started
+## Run locally
 
-The project implementation and setup instructions are not available yet. Installation and run commands will be added once the application stack and initial runnable version are committed.
+Python 3.11 or newer is recommended.
 
-## Contributing
+```bash
+git clone https://github.com/jainam2408/Disaster-Evacuation-System.git
+cd Disaster-Evacuation-System
+cd "Maths project"
 
-This repository is currently in its initial setup stage. Suggestions, design feedback, and issue reports are welcome. Please describe the scenario, expected behaviour, and relevant assumptions when reporting a problem.
+python -m venv .venv
+source .venv/bin/activate       # macOS / Linux
+# .venv\Scripts\activate      # Windows
 
-## Disclaimer
+python -m pip install --upgrade pip
+pip install -r requirements.txt
 
-Evacuation decisions in real emergencies should follow official instructions and approved emergency procedures. This repository is intended for educational development and simulation.
+streamlit run app.py
+```
 
----
+The dashboard opens locally, normally at `http://localhost:8501`.
 
-*Built as an exploration of intelligent, adaptive indoor evacuation planning.*
+## Run tests
+
+From inside the `Maths project` directory:
+
+```bash
+pytest tests/ -v
+```
+
+The repository currently contains 12 focused tests covering population generation, building graph distances, FCFS queues, disaster severity, blocked-exit handling, statistical metrics, confidence intervals, LP feasibility, population conservation, and exit-allocation behaviour.
+
+## Dashboard sections
+
+1. **Simulation** — configure a scenario and inspect the evacuation animation.
+2. **Results** — compare baseline and optimized evacuation metrics.
+3. **Mathematics** — review the models and optimization formulation.
+4. **Monte Carlo** — run repeated experiments and inspect confidence intervals.
+5. **Configuration** — inspect exits, room geometry, and distance matrices.
+6. **About** — project context and model assumptions.
+
+## Current scope and limitations
+
+- The building layout and exit configuration are predefined in the code.
+- Disaster conditions and population movement are simulated, not detected from live sensors.
+- The LP model optimizes room-to-exit allocation under the implemented assumptions; it does not perform certified occupant-level safety planning.
+- Monte Carlo results are model-based estimates and depend on selected parameters and stochastic assumptions.
+- This is an academic simulation prototype, not a certified life-safety product. In a real emergency, follow official instructions and approved building evacuation procedures.
+
+## Development roadmap
+
+- [x] Modular simulation, mathematics, scenario, and visualization packages
+- [x] Interactive Streamlit dashboard
+- [x] Probabilistic baseline evacuation model
+- [x] FCFS exit congestion and disaster scenarios
+- [x] HiGHS-based min-max allocation optimization
+- [x] Statistical comparison and Monte Carlo analysis
+- [x] Unit tests for core mathematical and simulation behaviour
+- [ ] Add reproducible benchmark datasets and experiment exports
+- [ ] Expand building-layout configuration beyond the predefined environment
+- [ ] Add additional validation scenarios and sensitivity analysis
+- [ ] Improve packaging and automated continuous integration
+
+## Academic use and safety
+
+Developed as an academic project in applied mathematics, simulation, and operational research. The simulator is intended for learning and controlled experimentation. It must not replace professional evacuation engineering, local building codes, alarms, emergency services, or instructions from authorities.
